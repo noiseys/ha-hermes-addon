@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore: ['automation/**', '.github/workflows/hermes-update.yml', '.github/workflows/build.yaml']
   pull_request:
     paths: ["hermes/**", ".github/workflows/build.yaml"]
 

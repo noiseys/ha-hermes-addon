@@ -1,0 +1,86 @@
+name: Hermes stable updates
+on:
+  schedule:
+    - cron: '23 19 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Offer a tested update in Home Assistant
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['automation/**', '.github/workflows/hermes-update.yml']
+permissions:
+  contents: read
+concurrency:
+  group: hermes-stable
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'noiseys/ha-hermes-addon' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+      tree: ${{ steps.plan.outputs.tree }}
+      base: ${{ steps.plan.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: hermes-v1
+          path: target
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s automation -v
+      - id: plan
+        working-directory: target
+        run: |
+          set -euo pipefail
+          tag=$(python3 ../automation/update.py)
+          git add hermes/{Dockerfile,config.yaml,CHANGELOG.md}
+          tree=$(git write-tree)
+          changed=false
+          if [[ $tree != "$(git rev-parse HEAD^{tree})" ]]; then changed=true; fi
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Stable: $tag; update needed: $changed" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and smoke-test on amd64
+        if: steps.plan.outputs.changed == 'true' || github.event_name != 'schedule'
+        working-directory: target
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: bash ../automation/smoke.sh "$TAG"
+  publish:
+    needs: check
+    if: needs.check.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish == true)
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: hermes-v1
+          path: target
+      - working-directory: target
+        env:
+          BASE: ${{ needs.check.outputs.base }}
+          TREE: ${{ needs.check.outputs.tree }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          tag=$(python3 ../automation/update.py)
+          git add hermes/{Dockerfile,config.yaml,CHANGELOG.md}
+          test "$(git write-tree)" = "$TREE"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update Hermes Agent to $tag"
+          git push origin HEAD:refs/heads/hermes-v1
+          test "$(git ls-remote origin refs/heads/hermes-v1 | cut -f1)" = "$(git rev-parse HEAD)"
+          echo "Published $tag to hermes-v1 for manual installation" >> "$GITHUB_STEP_SUMMARY"
