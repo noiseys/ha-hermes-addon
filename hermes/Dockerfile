@@ -13,6 +13,15 @@ RUN cd /opt/hermes/hermes_cli/web_dist/assets \
     && f=$(grep -l 'function(e){return`/`+e}' *.js) \
     && sed -i 's#function(e){return`/`+e}#function(e){return(window.__HERMES_BASE_PATH__||``)+`/`+e}#' $f
 
+# Guard the v1.0.6 dashboard script before wrapping it. Load private values
+# after with-contenv, then bypass the original shebang before its UID drop.
+RUN cd /etc/s6-overlay/s6-rc.d/dashboard \
+    && echo '7d61aa0261d20126794c9b51761a05021ce24ee2966b481967cfb19502c4f269  run' | sha256sum -c - \
+    && mv run run.upstream \
+    && printf '%s\n' '#!/command/with-contenv /bin/sh' \
+        'exec /command/s6-envdir -f -n /run/ha-dashboard-env /bin/sh /etc/s6-overlay/s6-rc.d/dashboard/run.upstream "$@"' > run \
+    && chmod 0755 run
+
 # nginx service + config.
 COPY rootfs /
 

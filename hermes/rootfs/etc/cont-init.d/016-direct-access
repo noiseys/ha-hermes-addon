@@ -1,13 +1,12 @@
 #!/opt/hermes/.venv/bin/python
 """Sets up remote access on port 9119 at each start of the app.
 
-- Gives Hermes its login (from the app options) and a signing secret, as
-  environment variables. Services read ENV_DIR through with-contenv.
+- Gives only the dashboard its login and signing secret via a private envdir.
 - Opens port 9119 in nginx, over TLS with Home Assistant's certificate when
   "ssl" is on.
 
 This script runs before 02-reconcile-profiles, which starts the profile
-gateways, so they get these variables too.
+gateways. Their with-contenv must not see the dashboard credentials.
 """
 import json
 import os
@@ -17,7 +16,9 @@ import sys
 
 RUN_DIR = "/run/nginx-direct"
 SECRET = "/data/dashboard_secret"
-ENV_DIR = "/run/s6/container_environment"
+ENV_DIR = "/run/ha-dashboard-env"
+SHARED_ENV = "/run/s6/container_environment"
+SECRET_NAME = "HERMES_DASHBOARD_BASIC_AUTH_SECRET"
 
 
 def write_private(path, value):
@@ -50,24 +51,29 @@ env = {
     "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD": remote.get("password"),
     "HERMES_DASHBOARD_PUBLIC_URL": public_url,
 }
-# /run is not a tmpfs here: its files survive a container restart. So when an
-# option is now empty, delete its file, or Hermes would keep the old value.
+# /run survives restarts. Remove legacy shared copies and rebuild the private
+# directory so neither cleared options nor unexpected variables carry over.
+for name in (*env, SECRET_NAME):
+    try:
+        os.unlink(os.path.join(SHARED_ENV, name))
+    except FileNotFoundError:
+        pass
+if os.path.exists(ENV_DIR):
+    shutil.rmtree(ENV_DIR)
+os.mkdir(ENV_DIR, 0o700)
 for name, value in env.items():
-    path = os.path.join(ENV_DIR, name)
     if value:
-        write_private(path, value)
-    elif os.path.exists(path):
-        os.unlink(path)
+        write_private(os.path.join(ENV_DIR, name), value)
 
 # Hermes signs its login sessions with this secret. Keep it in /data, so users
 # stay logged in after a restart. Only root can read /data, so a plain text
 # secret is fine there.
 # An empty file means a previous write stopped after O_TRUNC emptied the file:
 # create a new secret.
-# shutil.copy also copies the 0600 mode.
 if not os.path.isfile(SECRET) or not os.path.getsize(SECRET):
     write_private(SECRET, secrets.token_hex(32))
-shutil.copy(SECRET, os.path.join(ENV_DIR, "HERMES_DASHBOARD_BASIC_AUTH_SECRET"))
+with open(SECRET) as f:
+    write_private(os.path.join(ENV_DIR, SECRET_NAME), f.read())
 
 # Start from an empty folder: like ENV_DIR, /run survives a restart, and links
 # from the previous start (e.g. the TLS files when "ssl" was on) must go.

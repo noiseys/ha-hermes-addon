@@ -1,5 +1,5 @@
 name: Hermes Agent (noiseys)
-version: 0.2.0
+version: 0.2.1
 slug: hermes_noiseys
 boot: manual
 description: Hermes Agent (Nous Research) with its web dashboard in the sidebar.
