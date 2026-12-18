@@ -1,12 +1,13 @@
-name: Hermes Agent
-version: 0.1.0
-slug: hermes
+name: Hermes Agent (noiseys)
+version: 0.2.0
+slug: hermes_noiseys
+boot: manual
 description: Hermes Agent (Nous Research) with its web dashboard in the sidebar.
-url: https://github.com/alexandrevilain/ha-hermes-addon
+url: https://github.com/noiseys/ha-hermes-addon
 ingress: true
 ingress_stream: true
 panel_icon: mdi:robot
-panel_title: Hermes
+panel_title: Hermes v1
 init: false
 arch:
   - amd64
@@ -33,4 +34,3 @@ schema:
   ssl: bool
   certfile: str
   keyfile: str
-image: ghcr.io/alexandrevilain/ha-hermes-addon

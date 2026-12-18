@@ -4,7 +4,7 @@ Run [Hermes Agent](https://hermes-agent.nousresearch.com/), the self-improving A
 by Nous Research, right inside Home Assistant. It remembers, learns new skills, talks
 to you on Telegram, and can see and control your home.
 
-[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Falexandrevilain%2Fha-hermes-addon)
+[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnoiseys%2Fha-hermes-addon)
 
 ## What you get
 
@@ -26,7 +26,7 @@ to you on Telegram, and can see and control your home.
 ## Install
 
 1. Click the button above, or go to **Settings → Apps → App store → ⋮ →
-   Repositories** and add `https://github.com/alexandrevilain/ha-hermes-addon`.
+   Repositories** and add `https://github.com/noiseys/ha-hermes-addon`.
 2. Find **Hermes Agent** in the store, then **Install** and **Start**.
 3. Open **Hermes** from the sidebar.
 
@@ -44,4 +44,3 @@ See [DEV.md](DEV.md).
 This is an unofficial add-on, not affiliated with Nous Research. Hermes Agent and its
 mascot artwork are © Nous Research, used under the
 [MIT License](https://github.com/NousResearch/hermes-agent/blob/main/LICENSE).
-
