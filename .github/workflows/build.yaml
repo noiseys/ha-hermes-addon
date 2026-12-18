@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, hermes-v1]
+    branches: [main, hermes-v1, 'candidate/**']
   pull_request:
     paths: ["hermes/**", ".github/workflows/build.yaml"]
 
@@ -14,4 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: docker build --pull ./hermes
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 752b3906b01e604101dc9f5aa8ffd18b7c2a9c3e
+          path: validation
+          persist-credentials: false
+      - run: docker build --pull -t hermes-check ./hermes
+      - name: Scan for fixable critical vulnerabilities
+        run: bash validation/automation/security.sh image
+      - name: Test gateway and dashboard authentication
+        run: |
+          tag=$(awk -F '[:@]' '/^FROM nousresearch\/hermes-agent:/ {print $2}' hermes/Dockerfile)
+          bash validation/automation/smoke.sh "$tag"

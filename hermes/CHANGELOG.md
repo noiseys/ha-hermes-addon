@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Upgrade Debian linux-libc-dev to 6.12.122-1 or newer during the build. Hermes Agent remains at v1.0.6.
+
 ## [0.1.0](https://github.com/alexandrevilain/ha-hermes-addon/compare/v0.0.2...v0.1.0) (2026-10-27)
 
 

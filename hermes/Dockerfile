@@ -3,7 +3,8 @@ FROM nousresearch/hermes-agent:v1.0.6@sha256:31757ca295c4f050a47c2712bf9f2dcb5bc
 
 # nginx as an extra s6 service (see rootfs/), in front of the loopback-only dashboard.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends nginx \
+    && apt-get install -y --no-install-recommends nginx linux-libc-dev \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' linux-libc-dev)" ge 6.12.122-1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Vite's preload helper hardcodes base "/", so lazy chunks (Chat, xterm)
