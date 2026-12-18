@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Hermes Agent [v1.0.7](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.7)
+
 ## 0.2.2
 
 - Upgrade Debian linux-libc-dev to 6.12.122-1 or newer during the build. Hermes Agent remains at v1.0.6.
