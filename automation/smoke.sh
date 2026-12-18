@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 tag=$1
-docker build --pull -t hermes-check ./hermes
 opts=$(mktemp -d)
 trap 'docker rm -f hermes-test >/dev/null 2>&1 || true; rm -f "$opts/options.json"; rmdir "$opts"' EXIT
 printf '{"remote_access":{"public_url":"https://example.invalid:9119","username":"probe","password":"%s"}}' "$(openssl rand -hex 24)" > "$opts/options.json"
