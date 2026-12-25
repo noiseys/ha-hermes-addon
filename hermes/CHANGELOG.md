@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Hermes Agent [v1.1.1](https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.1)
+
 ## 0.2.5
 
 - Hermes Agent [v1.1.0](https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.0)
